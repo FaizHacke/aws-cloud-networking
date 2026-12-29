@@ -8,7 +8,7 @@ The CloudFormation template builds an IPv4 network without workloads. Each colum
 | App | 10.42.16.0/24 | 10.42.17.0/24 | NAT in the same zone |
 | Data | 10.42.32.0/24 | 10.42.33.0/24 | None |
 
-App route tables also use an S3 gateway endpoint for regional S3 traffic. Data subnets retain VPC-local reachability. Attach workload security groups to restrict east-west access. The endpoint does not grant IAM access by itself. No subnet assigns public addresses automatically.
+App route tables also use an S3 gateway endpoint for regional S3 traffic. Data subnets have no internet default route. The VPC local route still permits routing between tiers. Attach workload security groups to restrict east-west access. The endpoint does not grant IAM access by itself. No subnet assigns public addresses automatically.
 
 ## Review before deployment
 
@@ -21,3 +21,7 @@ With a configured sandbox account, validate without provisioning using `aws clou
 If the NAT path in zone 0 fails, App0 loses general outbound access while App1 keeps its own path. The S3 prefix-list route should remain independent. Examine route states, gateway availability and workload egress rules separately. There is no cross-zone automatic reroute in this design.
 
 Record actual subnet IDs from stack outputs and compare each association with the table. After a sandbox exercise remove any dependent workloads, delete the stack and verify both NAT gateways and allocated addresses are gone.
+
+## What the offline check covers
+
+The checker inspects the JSON resource declarations. It checks each tier's subnet, explicit route-table binding, zone selection and default route. It also checks the S3 endpoint's service name and placement. It cannot determine account quotas, available zones or runtime connectivity. The data tier requires a separate workload access policy.
