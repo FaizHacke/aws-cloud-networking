@@ -1,0 +1,435 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Two-zone IPv4 network lab",
+  "Resources": {
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.42.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true
+      }
+    },
+    "Internet": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {}
+    },
+    "Attach": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "InternetGatewayId": {
+          "Ref": "Internet"
+        }
+      }
+    },
+    "Public0": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.0.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Public0"
+          }
+        ]
+      }
+    },
+    "Public0RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "Public0Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Public0"
+        },
+        "RouteTableId": {
+          "Ref": "Public0RT"
+        }
+      }
+    },
+    "Public0Default": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "Attach",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "Public0RT"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "Internet"
+        }
+      }
+    },
+    "App0": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.16.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "App0"
+          }
+        ]
+      }
+    },
+    "App0RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "App0Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "App0"
+        },
+        "RouteTableId": {
+          "Ref": "App0RT"
+        }
+      }
+    },
+    "App0Default": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "Attach",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "App0RT"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "Nat0"
+        }
+      }
+    },
+    "Data0": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.32.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Data0"
+          }
+        ]
+      }
+    },
+    "Data0RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "Data0Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Data0"
+        },
+        "RouteTableId": {
+          "Ref": "Data0RT"
+        }
+      }
+    },
+    "Eip0": {
+      "Type": "AWS::EC2::EIP",
+      "DependsOn": "Attach",
+      "Properties": {
+        "Domain": "vpc"
+      }
+    },
+    "Nat0": {
+      "Type": "AWS::EC2::NatGateway",
+      "DependsOn": "Attach",
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "Eip0",
+            "AllocationId"
+          ]
+        },
+        "SubnetId": {
+          "Ref": "Public0"
+        }
+      }
+    },
+    "Public1": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.1.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Public1"
+          }
+        ]
+      }
+    },
+    "Public1RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "Public1Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Public1"
+        },
+        "RouteTableId": {
+          "Ref": "Public1RT"
+        }
+      }
+    },
+    "Public1Default": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "Attach",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "Public1RT"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "Internet"
+        }
+      }
+    },
+    "App1": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.17.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "App1"
+          }
+        ]
+      }
+    },
+    "App1RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "App1Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "App1"
+        },
+        "RouteTableId": {
+          "Ref": "App1RT"
+        }
+      }
+    },
+    "App1Default": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "Attach",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "App1RT"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "Nat1"
+        }
+      }
+    },
+    "Data1": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "CidrBlock": "10.42.33.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "Data1"
+          }
+        ]
+      }
+    },
+    "Data1RT": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "Data1Bind": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Data1"
+        },
+        "RouteTableId": {
+          "Ref": "Data1RT"
+        }
+      }
+    },
+    "Eip1": {
+      "Type": "AWS::EC2::EIP",
+      "DependsOn": "Attach",
+      "Properties": {
+        "Domain": "vpc"
+      }
+    },
+    "Nat1": {
+      "Type": "AWS::EC2::NatGateway",
+      "DependsOn": "Attach",
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "Eip1",
+            "AllocationId"
+          ]
+        },
+        "SubnetId": {
+          "Ref": "Public1"
+        }
+      }
+    },
+    "S3": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.s3"
+        },
+        "VpcEndpointType": "Gateway",
+        "RouteTableIds": [
+          {
+            "Ref": "App0RT"
+          },
+          {
+            "Ref": "App1RT"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "Public0": {
+      "Value": {
+        "Ref": "Public0"
+      }
+    },
+    "App0": {
+      "Value": {
+        "Ref": "App0"
+      }
+    },
+    "Data0": {
+      "Value": {
+        "Ref": "Data0"
+      }
+    },
+    "Public1": {
+      "Value": {
+        "Ref": "Public1"
+      }
+    },
+    "App1": {
+      "Value": {
+        "Ref": "App1"
+      }
+    },
+    "Data1": {
+      "Value": {
+        "Ref": "Data1"
+      }
+    }
+  }
+}
